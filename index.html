@@ -1,0 +1,419 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="img/logo.png">
+<title>XHUA — Architecture + Designs</title>
+<script defer src="viewing.js"></script>
+<style>
+img,.tile,article a,#viewer{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+
+*{box-sizing:border-box}body{margin:0;font:15px Arial,"PingFang SC",sans-serif;color:#101010}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:4px}
+header,footer{display:flex;align-items:center;justify-content:space-between;padding:16px 2vw}header{position:sticky;top:0;background:white;z-index:5}header a{display:flex;align-items:center;gap:12px}b{font:300 30px/1 Arial}nav{display:flex;gap:12px}
+.hero{position:relative;overflow:hidden;padding-top:10vw}.brand{position:absolute;top:3vw;left:15%;display:flex;font-size:2vw;letter-spacing:-.04em}.brand img{width:44vw}.brand span{padding-top:7vw}
+.wall{display:flex;gap:.8vw;width:133.2vw;margin-left:0;position:relative}.col{width:26vw}.col:nth-child(even){padding-top:20vw}.col:nth-child(3){padding-top:10vw}
+.tile{display:block;overflow:hidden;margin-bottom:.8vw;position:relative}.tile img{width:100%;height:32vw;object-fit:cover;display:block;transition:transform .6s}.tile span{position:absolute;bottom:0;padding:35px 12px 12px;color:white;width:100%;background:linear-gradient(transparent,#0009);opacity:0}.tile:hover span,.tile:focus span{opacity:1}
+section{padding:5vw 2vw;scroll-margin-top:54px}h1{font-size:clamp(34px,6vw,110px);font-weight:400;letter-spacing:-.05em;margin:0 0 4vw}.row{display:grid;grid-template-columns:5% 36% 12% 26% 17% 4%;border-top:1px solid;padding:16px 0;align-items:center}.row strong{font-size:2vw;font-weight:400}.row:hover{background:#eee;text-decoration:none}.row b{text-align:right}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:4vw;line-height:1.7;margin-bottom:5vw}.info p{margin:0;font-size:clamp(18px,2vw,36px)}footer{border-top:1px solid}
+@media(max-width:760px){header,footer,section{padding:16px}body{font-size:13px}header a{gap:4px}nav{gap:6px}.brand{left:2%;font-size:4vw;top:6vw}.brand img{width:61vw}.brand span{padding-top:10vw}.hero{padding-top:35vw}.tile span{font-size:11px}.row{grid-template-columns:9% 1fr auto 8%}.row strong{font-size:17px}.row small{display:none}.info{display:block}.info p{margin-top:20px}section{padding-top:40px}}
+.gallery,.gallery .tile{cursor:grab}
+.gallery.dragging,.gallery.dragging *{cursor:grabbing}
+.gallery{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;user-select:none;position:relative}
+.gallery::-webkit-scrollbar{display:none}
+.tile span{bottom:0;left:0}
+@media(min-width:761px){
+
+}
+
+.brand{pointer-events:none;transform:translate3d(var(--shift,0px),var(--lift,0px),0);transition:transform .22s ease-out}
+.gallery{z-index:1}
+.profile{position:relative}
+.profile button{display:flex;align-items:center;gap:12px;border:0;background:white;color:inherit;font:inherit;cursor:pointer;padding:0}
+.profile b{transition:transform .24s}
+.profile [aria-expanded=true] b{transform:rotate(45deg)}
+#bio{position:absolute;top:100%;right:0;width:min(300px,90vw);padding:20px;background:white;line-height:1.9;visibility:hidden;opacity:0;transform:translateY(-8px);transition:opacity .2s,transform .2s,visibility .2s;border-bottom:1px solid}
+#bio strong{display:inline-block;font-size:24px;font-weight:400;margin-bottom:8px}
+[aria-expanded=true]+#bio{visibility:visible;opacity:1;transform:none}
+.email{display:block;width:fit-content;margin-top:16px;text-decoration:underline;text-underline-offset:4px}
+#about{padding-bottom:20px}
+#about small{display:block;color:#555;line-height:1.6;margin-top:28px}
+@media(max-width:760px){.profile button{gap:4px}}
+@media(prefers-reduced-motion:reduce){.brand,#bio,.profile b{transition:none}.brand{transform:none}}
+
+header{display:grid;grid-template-columns:1fr auto 1fr;min-height:62px}
+.profile{justify-self:end}
+#language{justify-self:start;background:none;border:0;font:inherit;color:inherit;padding:4px 0;cursor:pointer}
+#language span{opacity:.45}
+html[lang=zh-CN] #language span:first-child,html[lang=en] #language span:last-child{opacity:1}
+.row small,.row strong{padding-right:10px}
+#index{padding-block:clamp(22px,3vw,48px) 12px;scroll-margin-top:62px}
+#index h1{font-size:clamp(30px,4vw,64px);margin-bottom:clamp(14px,1.6vw,26px)}
+#index .row{padding-block:7px;min-height:44px}
+#index .row strong{font-size:clamp(16px,1.45vw,22px);line-height:1.3}
+#index .year{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#index .row b{font-size:22px}
+.project{padding-top:clamp(84px,10vw,128px);overflow:clip}
+.project h1{font-size:clamp(22px,2.6vw,44px);margin:0 0 2vw;letter-spacing:-.025em}
+.project > article{position:relative;margin:0 -2vw 4vw;isolation:isolate}
+.project > article a{position:absolute;display:block;cursor:zoom-in;z-index:1;transition:transform .32s ease,box-shadow .32s ease;box-shadow:0 3px 12px #0000000b;background:white}
+.project > article img{display:block;width:100%;height:auto}
+.project .project-copy{display:grid;grid-template-columns:1fr 1fr;gap:2vw 5vw;margin-bottom:clamp(32px,5vw,80px);font-size:clamp(12px,1vw,15px);line-height:1.64;overflow-wrap:anywhere}
+.project .project-copy h1{grid-column:1/-1;margin:0;line-height:1.2}
+.project .project-note p+p{margin-top:1em}
+.project .project-note p{font:inherit;margin:0}
+@media(max-width:760px){.project .project-copy{grid-template-columns:1fr;gap:16px}}
+@media(hover:hover){.project > article a:hover{z-index:3;transform:scale(1.09);box-shadow:0 10px 28px #0003}}
+.project > article a:focus-visible{z-index:3;outline:2px solid}
+@media(max-width:760px){.project > article{margin:0 -16px 32px}.project h1{margin:12px 0 20px}}
+@media(prefers-reduced-motion:reduce){.project > article a{transition:none}.project > article a:hover{transform:none}}
+.project-home{width:clamp(90px,9vw,118px);height:30px;justify-content:center}
+.project-home img{width:100%;display:block}
+header.overlay{position:fixed;inset:0 0 auto;background:transparent;pointer-events:none}
+header.overlay :is(#language,nav,.profile){pointer-events:auto}
+header.overlay .profile button{background:transparent}
+header.overlay .light{color:white;text-shadow:0 1px 3px #0005}
+header.overlay .light img{filter:invert(1) drop-shadow(0 1px 2px #0003)}
+header.overlay #language span{opacity:.7}
+html[lang=zh-CN] header.overlay #language span:first-child,html[lang=en] header.overlay #language span:last-child{opacity:1}
+.project .return-home{display:inline-flex;width:44px;height:44px;align-items:center;vertical-align:middle}
+@keyframes coverZoomOut{
+  from{transform:scale(1.16)}
+  to{transform:scale(1)}
+}
+/* With cover cropping, decreasing object-position moves the image right. */
+@keyframes carouselPan{
+  from{object-position:64% 50%}
+  to{object-position:36% 50%}
+}
+@keyframes coverPan{
+  from{object-position:57% 50%}
+  to{object-position:43% 50%}
+}
+@media(prefers-reduced-motion:no-preference){
+  .wall .tile[href="#p9"] img,
+  .wall .tile[href="#p2"] img{animation:coverZoomOut 10s ease-in-out infinite alternate}
+  .wall .tile[href="#p0"] img{animation:carouselPan 12s ease-in-out infinite alternate}
+  .wall .tile[href="#p5"] img{animation:coverPan 12s ease-in-out infinite alternate}
+  .wall .tile[href="#p6"] img{animation:coverPan 14s ease-in-out infinite alternate-reverse}
+}
+.project > article img[src="img/4-6.jpg"]{aspect-ratio:2200/1360;object-fit:cover;object-position:top}
+.models img+img{position:absolute;inset:0}
+.models img[aria-hidden=true]{opacity:0}
+@media(prefers-reduced-motion:no-preference){.models img{transition:opacity .75s ease}}
+.project > article video{display:block;width:100%;height:auto;pointer-events:none}
+.project > article .xunie-slides img{aspect-ratio:4/3;object-fit:cover}
+.project > article a:has(img[src="img/xunie/IMG_1408.png"]){overflow:hidden}
+.project > article img[src="img/xunie/IMG_1408.png"]{transform:scale(1.22)}
+.project > article .workflow img{aspect-ratio:6348/4000;object-fit:cover;object-position:top}
+#viewer{border:0;padding:0;background:#111;color:white;max-width:100vw;max-height:100dvh;overscroll-behavior:contain}
+#viewer::backdrop{background:#111e}
+#viewer img{display:block;width:auto;height:auto;max-width:96vw;max-height:94dvh;cursor:zoom-in}
+#viewer img.large{max-width:none;max-height:none;cursor:zoom-out}
+#viewer button{position:fixed;right:14px;top:14px;border:0;background:#111b;color:white;border-radius:50%;width:44px;height:44px;font:30px Arial;cursor:pointer}
+html:has(#viewer[open]){overflow:hidden}
+</style>
+<header><button id="language"><span lang="zh">中</span> / <span lang="en">EN</span></button><nav><a href="#index">Gallery</a></nav><div class="profile"><button aria-controls="bio" aria-expanded="false">XHUA</button>
+<div id="bio"><strong>Hua Xin</strong><br>香港大学　高级建筑设计学硕士<br>南京工业大学　建筑学学士<a class="email" href="mailto:adamxhua@outlook.com">adamxhua@outlook.com</a></div></div></header>
+<main></main><dialog id="viewer"><img alt=""><button type="button">×</button></dialog><footer><span>© XHUA</span><a href="#" onclick="window.scrollTo(0,0);return false">Back to top ↑</a></footer>
+<script src="projects.js?v=copy1218"></script><script src="english.js?v=copy1218"></script><script>
+let en=localStorage.getItem('language')==='en'
+const language=document.getElementById('language'),bio=document.getElementById('bio'),originalBio=bio.innerHTML
+const fields={时间:'Year',建筑面积:'Floor area',设计简介:'Design overview',工作成就:'My role',关键词:'Keywords',建筑地点:'Location',团队:'Team',单位:'Organization',设计:'Design'}
+const pick=(zh,english)=>en?english:zh
+const records=()=>en?englishProjects:projects
+language.onclick=()=>{
+  const y=scrollY
+  en=!en
+  localStorage.setItem('language',en?'en':'zh')
+  render()
+  scrollTo(0,y)
+}
+
+const main=document.querySelector('main'),num=i=>String(i+1).padStart(2,'0'),title=i=>records()[i][0].标题.replace('设计作业-','').replace('-',' · ')
+function tile(i){return '<a class="tile" href="#p'+i+'"><img src="'+records()[i][1][0][0]+'" alt="'+title(i)+'"><span>'+title(i)+' ↗</span></a>'}
+function interleave(pics){
+  const finals=pics.filter(([,name])=>!name.startsWith('过程'))
+  const process=pics.filter(([,name])=>name.startsWith('过程'))
+  const gaps=finals.length-1
+  if(!gaps)return pics
+  const ordered=[finals[0]]
+  for(let n=0;n<gaps;n++){
+    const cut=k=>Math.round(k*process.length/gaps)
+    ordered.push(...process.slice(cut(n),cut(n+1)),finals[n+1])
+  }
+  return ordered
+}
+const squareClips=new Set([6,11,12,17,19,20])
+const animationOrder=[6,7,10,11,12,17,18,19,20]
+for(let n=animationOrder.length-1;n>0;n--){
+  const j=Math.floor(Math.random()*(n+1))
+  ;[animationOrder[j],animationOrder[n]]=[animationOrder[n],animationOrder[j]]
+}
+function xunieExtras(renderings){
+  const base='img/xunie/'
+  const link=(file,body,cls='')=>`<a class="${cls}" data-span="${file==='media9.mp4'?3:1}" href="${base+file}" target="_blank" rel="noopener">${body}</a>`
+  const photo=(id,w,h,hidden=false)=>`<img src="${base}image${id}.jpeg" width="${w}" height="${h}" aria-hidden="${hidden}" alt="${title(2)} · ${id}">`
+  const video=(file,w,h)=>link(file+'.mp4',`<video width="${w}" height="${h}" src="${base+file}.mp4" poster="${base+file}.jpg" autoplay muted playsinline loop aria-label="${title(2)} · ${file}"></video>`)
+  const items=[
+    video('media9',1080,598),video('media-pair',1080,1080),video('media3',1080,1080),
+    link('workflow.html','<img src="img/xunie/workflow.png" width="6348" height="4000" alt="3D Print Brick Design Workflow">','workflow'),
+    link('image102.jpeg',[102,103,104,105].map((id,n)=>photo(id,4,3,n!==0)).join(''),'models xunie-slides'),
+    link('image78.jpeg',photo(78,3592,2694)),
+    video('media4',1080,608),video('media6',1080,608),
+    link('image119.jpeg',photo(119,1362,1022)),
+    link('image112.jpeg',photo(112,1475,983)),
+    video('media8-square',720,720)
+  ]
+  return items.map((item,n)=>{
+    const id=animationOrder[n]
+    if(id===undefined)return item
+    return item+(squareClips.has(id)?video('image'+id+'-square',720,720):video('image'+id,960,540))+(n===3?renderings[0]:n===6?renderings[1]:'')
+  }).join('')
+}
+function projectImages(pics,i){
+  const ordered=interleave(i===4?pics.filter(([src])=>src!=="img/4-0.jpg"):pics).filter(([src])=>!["img/0-0.jpg","img/2-0.jpg","img/7-0.jpg","img/10-0.jpg","img/5-1.jpg"].includes(src))
+  const renderPhoto=([src,label,w,h],n)=>{
+    if(src==='img/8-8.jpg'||src==='img/8-9.jpg')return ''
+    if(src==='img/8-7.jpg'){
+      const slides=pics.filter(([path])=>['img/8-7.jpg','img/8-8.jpg','img/8-9.jpg'].includes(path))
+      return `<a class="models" data-span="1" href="${src}" target="_blank" rel="noopener">${slides.map(([path],j)=>`<img src="${path}" width="${w}" height="${h}" aria-hidden="${j!==0}" alt="${title(i)} · ${pick('结构模型','Structural model')} ${j+1}/3">`).join('')}</a>`
+    }
+    const caption=en?label.replace('封面','Cover').replace('过程','Process ').replace('成果','Result '):label
+    const crop=src==='img/4-6.jpg'
+    if(crop)h=1360
+    return `<a data-span="${['img/11-1.png','img/11-2.png','img/2-1.jpg','img/2-6.jpg','img/2-12.jpg','img/1-8.jpg','img/0-1.jpg','img/0-2.jpg','img/7-4.jpg','img/8-0.jpg','img/8-1.jpg'].includes(src)?2:1}" href="${crop?'entrance.html':src}" target="_blank" rel="noopener"><img width="${w}" height="${h}" loading="${n<5?'eager':'lazy'}" src="${src}" alt="${title(i)} · ${caption}"></a>`
+  }
+  if(i!==2)return ordered.map(renderPhoto).join('')
+  const featured=([src])=>src==='img/2-1.jpg'||src==='img/2-2.jpg'
+  const additions=new Map([
+    ['img/2-6.jpg',['scan-0524.png',896,672]],
+    ['img/2-8.jpg',['IMG_1408.png',3024,4032]],
+    ['img/2-10.jpg',['scan-0525.png',672,672]],
+    ['img/2-3.jpg',['IMG_1409.png',896,672]],
+    ['img/2-11.jpg',['IMG_1421.png',3024,4032]],
+    ['img/2-12.jpg',['IMG_1561.jpg',3056,2292]]
+  ])
+  const lower=ordered.filter(pic=>!featured(pic)).flatMap(pic=>{
+    const extra=additions.get(pic[0])
+    if(!extra)return [pic]
+    const [file,w,h]=extra
+    return [pic,['img/xunie/'+file,file.split('.')[0],w,h]]
+  })
+  return xunieExtras(ordered.filter(featured).map(renderPhoto))+lower.map(renderPhoto).join('')
+}
+// Place each successive image in the shortest column, preserving its original proportions.
+const imgPath=link=>link.firstElementChild.getAttribute('src')
+function layoutProject(wall){
+  const width=wall.clientWidth
+  const columns=width<760?2:4
+  const gap=Math.max(5,width*.008)
+  const size=(width-gap*(columns-1))/columns
+  const heights=[0,size*.18,size*.04,size*.29].slice(0,columns)
+  let firstColumn=0
+  const links=Array.from(wall.querySelectorAll('a'))
+  if(links[0]?.getAttribute('href')==='img/xunie/media9.mp4')heights.fill(size*.18)
+  const modelsIndex=links.findIndex(link=>link.classList.contains('models')&&!link.classList.contains('xunie-slides'))
+  if(columns===4 && modelsIndex>3){
+    const previous=links[3]
+    links[3]=links[modelsIndex]
+    links[modelsIndex]=previous
+  }
+  links.forEach(link=>{
+    const span=Math.min(columns,Number(link.dataset.span))
+    const starts=heights.slice(0,columns-span+1).map((_,c)=>Math.max(...heights.slice(c,c+span)))
+    const stagger=columns===4 && ['img/0-2.jpg','img/xunie/media3.mp4'].includes(imgPath(link))
+    const c=stagger?1:firstColumn+span<=columns?firstColumn:starts.indexOf(Math.min(...starts))
+    firstColumn+=span
+    const img=link.firstElementChild
+    const itemWidth=size*span+gap*(span-1)
+    Object.assign(link.style,{
+      width:itemWidth+'px',left:c*(size+gap)+'px',top:starts[c]+'px',
+      transformOrigin:span===columns?'center':c===0?'left center':c+span===columns?'right center':'center'
+    })
+    const bottom=starts[c]+itemWidth*img.getAttribute('height')/img.getAttribute('width')
+    heights.fill(bottom+gap,c,c+span)
+  })
+  wall.style.height=(Math.max(...heights)-gap)+'px'
+}
+const topBar=document.querySelector('header')
+const meter=document.createElement('canvas')
+meter.width=20
+meter.height=6
+const ink=meter.getContext('2d',{willReadFrequently:true})
+let frame=0
+function updateContrast(){
+  if(frame||!topBar.classList.contains('overlay'))return
+  frame=requestAnimationFrame(()=>{
+    frame=0
+    if(!topBar.classList.contains('overlay'))return
+    const images=[...main.querySelectorAll('article img,article video')].filter(img=>(img.naturalWidth||img.readyState>=2)&&img.getAttribute('aria-hidden')!=='true')
+    const hovered=main.querySelector('article a:hover img:not([aria-hidden=true])')
+    if(hovered?.naturalWidth)images.push(hovered)
+    const boxes=images.map(img=>[img,img.getBoundingClientRect()])
+    for(const control of [language,topBar.querySelector('nav'),trigger]){
+      const r=control.getBoundingClientRect()
+      const h=r.height*.6,y=r.top+r.height*.2
+      ink.fillStyle='white'
+      ink.fillRect(0,0,20,6)
+      for(const [img,b] of boxes){
+        if(b.bottom<=y||b.top>=y+h||b.right<=r.left||b.left>=r.right)continue
+        ink.drawImage(img,(b.left-r.left)*20/r.width,(b.top-y)*6/h,b.width*20/r.width,b.height*6/h)
+      }
+      const pixels=ink.getImageData(0,0,20,6).data
+      let sum=0
+      for(let n=0;n<pixels.length;n+=4)sum+=.213*pixels[n]+.715*pixels[n+1]+.072*pixels[n+2]
+      control.classList.toggle('light',sum/120<(control.classList.contains('light')?144:129))
+    }
+  })
+}
+addEventListener('scroll',updateContrast,{passive:true})
+addEventListener('resize',updateContrast)
+main.addEventListener('load',updateContrast,true)
+main.addEventListener('transitionend',updateContrast)
+const wallObserver=new ResizeObserver(entries=>entries.forEach(({target})=>layoutProject(target)))
+let modelTimer
+function startModels(link){
+  const slides=Array.from(link.children)
+  let current=0
+  function advance(step){
+    const next=(current+step+slides.length)%slides.length
+    if(!slides[next].naturalWidth)return
+    slides[current].setAttribute('aria-hidden','true')
+    current=next
+    slides[current].setAttribute('aria-hidden','false')
+
+    updateContrast()
+  }
+  link.onkeydown=e=>{
+    if(['ArrowLeft','ArrowRight'].includes(e.key)){
+      e.preventDefault()
+      advance(e.key==='ArrowRight'?1:-1)
+    }
+  }
+  modelTimer=setInterval(()=>{
+    if(!document.hidden&&!link.matches(':focus-visible'))advance(1)
+  },3500)
+}
+function projectIndex(projects){
+  return projects.map(([d],id)=>({d,id,end:Number(d.时间?.slice(-4) || 0)}))
+    .sort((a,b)=>Number(a.id===11)-Number(b.id===11)||b.end-a.end)
+}
+const viewer=document.getElementById('viewer')
+const preview=viewer.querySelector('img')
+viewer.onclick=e=>{
+  if(e.target===preview)preview.classList.toggle('large')
+  else viewer.close()
+}
+function enablePreview(link){
+  link.removeAttribute('href')
+  link.tabIndex=0
+  link.setAttribute('role','button')
+  link.setAttribute('aria-haspopup','dialog')
+  link.onclick=()=>{
+    const photo=link.querySelector('img:not([aria-hidden="true"])')
+    preview.classList.remove('large')
+    preview.src=photo.src
+    preview.alt=photo.alt
+    viewer.setAttribute('aria-label',photo.alt)
+    viewer.querySelector('button').setAttribute('aria-label',pick('关闭','Close'))
+    viewer.showModal()
+  }
+  link.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();link.click()}
+  })
+}
+function render(){
+viewer.close()
+clearInterval(modelTimer)
+wallObserver.disconnect()
+const projects=records()
+document.documentElement.lang=en?'en':'zh-CN'
+language.setAttribute('aria-label',pick('Switch to English','切换到中文'))
+bio.innerHTML=en?originalBio.replace('香港大学　高级建筑设计学硕士','Master of Advanced Architectural Design, The University of Hong Kong').replace('南京工业大学　建筑学学士','Bachelor of Architecture, Nanjing Tech University'):originalBio
+
+let hash=location.hash.slice(1),i=Number(hash.slice(1))
+const detail=hash.startsWith('p')&&projects[i]
+document.querySelector('header nav').innerHTML=detail?`<a class="project-home" href="#home" aria-label="${pick('返回首页','Back to home')}"><img src="img/logo.png" alt="XHUA"></a>`:'<a href="#index">Gallery</a>'
+topBar.classList.toggle('overlay',Boolean(detail))
+if(detail){
+let [d,pics]=projects[i]
+main.innerHTML=`<section class="project"><article>${projectImages(pics,i)}</article><div class="project-copy"><h1>${title(i)}</h1><div class="project-note">${Object.entries(d).filter(([k,v])=>v&& !['标题','设计简介','工作成就'].includes(k)).map(([k,v])=>pick(k,fields[k])+'　'+v).join('<br>')}</div><div class="project-note">${['设计简介','工作成就'].filter(k=>d[k]).map(k=>`<p>${pick(k,fields[k])}　${d[k]}</p>`).join('')}</div></div><a class="return-home" href="#home" aria-label="${pick('返回首页','Back to home')}" title="${pick('返回首页','Back to home')}"><svg aria-hidden="true" width="36" height="32" viewBox="0 0 36 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M34 16H2m13-13L2 16l13 13"/></svg></a></section>`
+const wall=main.querySelector('.project > article')
+wall.querySelectorAll('a:not([href$=".html"])').forEach(link=>{
+  if(link.firstElementChild.matches('img'))enablePreview(link)
+})
+layoutProject(wall)
+wallObserver.observe(wall)
+const models=wall.querySelector('.models')
+if(models)startModels(models)
+wall.querySelectorAll('video').forEach(video=>{
+  video.muted=true
+  video.addEventListener('loadeddata',updateContrast,{once:true})
+  video.play().catch(()=>video.addEventListener('canplay',()=>video.play().catch(()=>{}),{once:true}))
+})
+updateContrast()
+}else{
+main.innerHTML=`<div class="hero"><div class="brand"><img src="img/logo.png" alt="XHUA"><span>Architecture +<br>Designs</span></div><div class="gallery" tabindex="0" role="region" aria-label="${pick('项目封面，可左右滑动','Project covers, scroll horizontally')}"><div class="wall">${[[4,9,11],[1,3],[2,7,6],[0,10],[8,5]].map(col=>col.filter(id=>projects[id])).map(col=>'<div class="col">'+col.map(tile).join('')+'</div>').join('')}</div></div></div>
+<section id="index"><h1>Project Index <sup style="font-size:.3em">(${projects.length})</sup></h1>${projectIndex(projects).map(({d,id},j)=>`<a class="row" href="#p${id}"><span>${num(j)}</span><strong>${title(id)}</strong><span class="year">${d.时间?.replace("-", "–") || "—"}</span><small>${d.关键词}</small><small>${d.建筑地点}</small><b>↗</b></a>`).join('')}</section>
+<section id="about"><h1>Hua Xin</h1><div class="info"><div>XHUA / Architecture + Designs<a class="email" href="mailto:adamxhua@outlook.com">adamxhua@outlook.com</a></div><p>${pick('我习惯在构思时追问，怎样才能把它做出来？我用数字模型推敲空间与结构，亲手打样，在现场检验材料与节点。每一次制作中的发现，都会带我回到图纸，重新审视最初的判断。这是我理解的知行合一。','As I sketch an idea, I ask how I could build it. I use digital models to study space and structure, make prototypes by hand, and test materials and connections on site. What I learn brings me back to the drawings to reconsider my first assumptions. For me, thinking and making go hand in hand.')}</p></div><small>${pick('本网站所展示的项目与信息仅供个人作品展示与交流，均不用于商业用途。','The projects and information on this site are presented for portfolio and discussion purposes only. They are not for commercial use.')}</small></section>`
+}
+document.title='XHUA — '+(hash.startsWith('p')&&projects[i]?title(i):'Architecture + Designs')
+const gallery=main.querySelector('.gallery')
+if(gallery) setupGallery(gallery)
+scrollTo(0,0);document.getElementById(hash)?.scrollIntoView()
+}
+function setupGallery(g){
+  const limit=()=>g.scrollWidth-g.clientWidth
+  const align=()=>{
+    const x=limit()/2-g.scrollLeft
+    g.parentElement.style.setProperty('--shift',x*.18+'px')
+  }
+  g.onscroll=align
+  const center=()=>{g.scrollLeft=limit()/2;align()}
+  center()
+  new ResizeObserver(center).observe(g)
+  let start,origin,moved=false
+  g.ondragstart=e=>e.preventDefault()
+  g.onpointerdown=e=>{
+    moved=false
+    if(e.pointerType!=='mouse'||e.button!==0||!limit()) return
+    start=e.clientX
+    origin=g.scrollLeft
+  }
+  g.onpointermove=e=>{
+    if(start===undefined||!(e.buttons&1)) return
+    const dx=e.clientX-start
+    if(!moved&&Math.abs(dx)<5) return
+    moved=true
+    g.setPointerCapture(e.pointerId)
+    g.classList.add('dragging')
+    g.scrollLeft=origin-dx
+  }
+  g.onpointerup=g.onpointercancel=g.onlostpointercapture=()=>{
+    start=undefined
+    g.classList.remove('dragging')
+  }
+  g.onclick=e=>{if(moved&&e.detail)e.preventDefault()}
+  g.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+    e.preventDefault()
+    g.scrollBy({left:g.clientWidth*(e.key==='ArrowLeft'?-.18:.18),behavior:'smooth'})
+  }
+}
+function floatBrand(){
+  const hero=main.querySelector('.hero')
+  if(hero) hero.style.setProperty('--lift',Math.min(scrollY*.45,innerWidth*.22)+'px')
+}
+addEventListener('scroll',floatBrand,{passive:true})
+const profile=document.querySelector('.profile'),trigger=profile.querySelector('button')
+const showBio=open=>trigger.setAttribute('aria-expanded',String(open))
+profile.onpointerenter=e=>{if(e.pointerType==='mouse')showBio(true)}
+profile.onpointerleave=e=>{if(e.pointerType==='mouse')showBio(false)}
+trigger.onclick=e=>showBio(e.pointerType==='mouse'||trigger.getAttribute('aria-expanded')!=='true')
+profile.onfocusout=e=>{if(!profile.contains(e.relatedTarget))showBio(false)}
+profile.onkeydown=e=>{if(e.key==='Escape'){showBio(false);trigger.focus()}}
+document.addEventListener('pointerdown',e=>{if(!profile.contains(e.target))showBio(false)})
+history.scrollRestoration='manual'
+if(['#index','#about'].includes(location.hash)){
+  history.replaceState(history.state,'','#home')
+}
+onhashchange=render
+render()
+</script></html>
