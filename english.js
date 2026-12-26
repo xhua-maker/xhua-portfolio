@@ -26,6 +26,7 @@ const overviews=[
   "Timber framing creates generous, interconnected spaces on a hillside. The open plan allows teaching and experimental facilities to adapt to changing needs."
 ]
 const englishProjects=projects.map(([d,pics],i)=>{
+  if(i===12)return [{...d,标题:"Molly Tea Flagship Store · Shenzhen Bay Competition",关键词:"Retail / Landscape / Lightweight structures",建筑地点:"Shenzhen, China",单位:"Faculty of Architecture, The University of Hong Kong",设计简介:"The brief called for a series of inexpensive temporary structures for local brands on the waterfront lawn of Shenzhen Bay Park. The proposal takes its cue from the surrounding trees. Reclaimed timber from old buildings is restored and carved by robotic arm to form branching supports. A translucent inflatable canopy recalls both a tree crown and the foam on a cup of milk tea, giving the store a distinctive silhouette along the waterfront.",工作成就:"I designed the competition proposal and coordinated with the organisers."},pics.map(([src,label,w,h],j)=>[src,["Cover","Interior","Drawings","Elevation","Site","Robotic arm"][j],w,h])]
   const [标题,关键词,工作成就]=translations[i]
   const 建筑地点=i===11?'':['Venice, Italy','Duonage, Yunnan, China','Shanghai, China','Hong Kong, China'][i]||(i<8?'Shanghai, China':'Nanjing, China')
   const 单位=i<4?'Faculty of Architecture, The University of Hong Kong':i<8?'gmp Architects':''

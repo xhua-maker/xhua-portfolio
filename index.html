@@ -78,6 +78,7 @@ html[lang=zh-CN] header.overlay #language span:first-child,html[lang=en] header.
   to{transform:scale(1)}
 }
 /* With cover cropping, decreasing object-position moves the image right. */
+@keyframes mollyPan{from{object-position:25% 50%}to{object-position:75% 50%}}
 @keyframes carouselPan{
   from{object-position:64% 50%}
   to{object-position:36% 50%}
@@ -87,6 +88,7 @@ html[lang=zh-CN] header.overlay #language span:first-child,html[lang=en] header.
   to{object-position:43% 50%}
 }
 @media(prefers-reduced-motion:no-preference){
+  .wall .tile[href="#p12"] img{animation:mollyPan 14s ease-in-out infinite alternate}
   .wall .tile[href="#p9"] img,
   .wall .tile[href="#p2"] img{animation:coverZoomOut 10s ease-in-out infinite alternate}
   .wall .tile[href="#p0"] img{animation:carouselPan 12s ease-in-out infinite alternate}
@@ -108,11 +110,14 @@ html[lang=zh-CN] header.overlay #language span:first-child,html[lang=en] header.
 #viewer img.large{max-width:none;max-height:none;cursor:zoom-out}
 #viewer button{position:fixed;right:14px;top:14px;border:0;background:#111b;color:white;border-radius:50%;width:44px;height:44px;font:30px Arial;cursor:pointer}
 html:has(#viewer[open]){overflow:hidden}
+.project article img[src="img/12-4.jpg"],#viewer img[src$="/img/12-4.jpg"]{aspect-ratio:1366/758;object-fit:cover;object-position:bottom}
+#viewer img[src$="/img/12-4.jpg"]{width:min(1366px,96vw,169.39dvh)}
+#viewer img.large[src$="/img/12-4.jpg"]{width:1366px}
 </style>
 <header><button id="language"><span lang="zh">中</span> / <span lang="en">EN</span></button><nav><a href="#index">Gallery</a></nav><div class="profile"><button aria-controls="bio" aria-expanded="false">XHUA</button>
 <div id="bio"><strong>Hua Xin</strong><br>香港大学　高级建筑设计学硕士<br>南京工业大学　建筑学学士<a class="email" href="mailto:adamxhua@outlook.com">adamxhua@outlook.com</a></div></div></header>
 <main></main><dialog id="viewer"><img alt=""><button type="button">×</button></dialog><footer><span>© XHUA</span><a href="#" onclick="window.scrollTo(0,0);return false">Back to top ↑</a></footer>
-<script src="projects.js?v=copy1218"></script><script src="english.js?v=copy1218"></script><script>
+<script src="projects.js?v=molly13"></script><script src="english.js?v=molly13"></script><script>
 let en=localStorage.getItem('language')==='en'
 const language=document.getElementById('language'),bio=document.getElementById('bio'),originalBio=bio.innerHTML
 const fields={时间:'Year',建筑面积:'Floor area',设计简介:'Design overview',工作成就:'My role',关键词:'Keywords',建筑地点:'Location',团队:'Team',单位:'Organization',设计:'Design'}
@@ -178,7 +183,8 @@ function projectImages(pics,i){
     const caption=en?label.replace('封面','Cover').replace('过程','Process ').replace('成果','Result '):label
     const crop=src==='img/4-6.jpg'
     if(crop)h=1360
-    return `<a data-span="${['img/11-1.png','img/11-2.png','img/2-1.jpg','img/2-6.jpg','img/2-12.jpg','img/1-8.jpg','img/0-1.jpg','img/0-2.jpg','img/7-4.jpg','img/8-0.jpg','img/8-1.jpg'].includes(src)?2:1}" href="${crop?'entrance.html':src}" target="_blank" rel="noopener"><img width="${w}" height="${h}" loading="${n<5?'eager':'lazy'}" src="${src}" alt="${title(i)} · ${caption}"></a>`
+    if(src==='img/12-4.jpg')h=758
+    return `<a data-span="${src==='img/12-4.jpg'?4:['img/12-0.jpg','img/12-3.jpg'].includes(src)?3:['img/11-1.png','img/11-2.png','img/2-1.jpg','img/2-6.jpg','img/2-12.jpg','img/1-8.jpg','img/0-1.jpg','img/0-2.jpg','img/7-4.jpg','img/8-0.jpg','img/8-1.jpg'].includes(src)?2:1}" href="${crop?'entrance.html':src}" target="_blank" rel="noopener"><img width="${w}" height="${h}" loading="${n<5?'eager':'lazy'}" src="${src}" alt="${title(i)} · ${caption}"></a>`
   }
   if(i!==2)return ordered.map(renderPhoto).join('')
   const featured=([src])=>src==='img/2-1.jpg'||src==='img/2-2.jpg'
@@ -209,6 +215,12 @@ function layoutProject(wall){
   let firstColumn=0
   const links=Array.from(wall.querySelectorAll('a'))
   if(links[0]?.getAttribute('href')==='img/xunie/media9.mp4')heights.fill(size*.18)
+  const molly=links.length===6 && imgPath(links[0])==='img/12-0.jpg'
+  if(molly){
+    const order=columns===4?[4,2,0,5,3,1]:[4,0,2,1,5,3]
+    links.splice(0,links.length,...order.map(i=>links[i]))
+    heights.fill(0)
+  }
   const modelsIndex=links.findIndex(link=>link.classList.contains('models')&&!link.classList.contains('xunie-slides'))
   if(columns===4 && modelsIndex>3){
     const previous=links[3]
@@ -219,10 +231,13 @@ function layoutProject(wall){
     const span=Math.min(columns,Number(link.dataset.span))
     const starts=heights.slice(0,columns-span+1).map((_,c)=>Math.max(...heights.slice(c,c+span)))
     const stagger=columns===4 && ['img/0-2.jpg','img/xunie/media3.mp4'].includes(imgPath(link))
-    const c=stagger?1:firstColumn+span<=columns?firstColumn:starts.indexOf(Math.min(...starts))
+    const c=columns===4 && imgPath(link)==='img/12-1.jpg'?3:stagger?1:firstColumn+span<=columns?firstColumn:starts.indexOf(Math.min(...starts))
     firstColumn+=span
     const img=link.firstElementChild
     const itemWidth=size*span+gap*(span-1)
+    if(columns===4 && imgPath(link)==='img/12-5.jpg'){
+      starts[c]=heights[0]-gap-itemWidth*img.getAttribute('height')/img.getAttribute('width')
+    }
     Object.assign(link.style,{
       width:itemWidth+'px',left:c*(size+gap)+'px',top:starts[c]+'px',
       transformOrigin:span===columns?'center':c===0?'left center':c+span===columns?'right center':'center'
@@ -350,7 +365,7 @@ wall.querySelectorAll('video').forEach(video=>{
 })
 updateContrast()
 }else{
-main.innerHTML=`<div class="hero"><div class="brand"><img src="img/logo.png" alt="XHUA"><span>Architecture +<br>Designs</span></div><div class="gallery" tabindex="0" role="region" aria-label="${pick('项目封面，可左右滑动','Project covers, scroll horizontally')}"><div class="wall">${[[4,9,11],[1,3],[2,7,6],[0,10],[8,5]].map(col=>col.filter(id=>projects[id])).map(col=>'<div class="col">'+col.map(tile).join('')+'</div>').join('')}</div></div></div>
+main.innerHTML=`<div class="hero"><div class="brand"><img src="img/logo.png" alt="XHUA"><span>Architecture +<br>Designs</span></div><div class="gallery" tabindex="0" role="region" aria-label="${pick('项目封面，可左右滑动','Project covers, scroll horizontally')}"><div class="wall">${[[4,9,11],[1,3],[2,7,6],[0,12],[8,5,10]].map(col=>col.filter(id=>projects[id])).map(col=>'<div class="col">'+col.map(tile).join('')+'</div>').join('')}</div></div></div>
 <section id="index"><h1>Project Index <sup style="font-size:.3em">(${projects.length})</sup></h1>${projectIndex(projects).map(({d,id},j)=>`<a class="row" href="#p${id}"><span>${num(j)}</span><strong>${title(id)}</strong><span class="year">${d.时间?.replace("-", "–") || "—"}</span><small>${d.关键词}</small><small>${d.建筑地点}</small><b>↗</b></a>`).join('')}</section>
 <section id="about"><h1>Hua Xin</h1><div class="info"><div>XHUA / Architecture + Designs<a class="email" href="mailto:adamxhua@outlook.com">adamxhua@outlook.com</a></div><p>${pick('我习惯在构思时追问，怎样才能把它做出来？我用数字模型推敲空间与结构，亲手打样，在现场检验材料与节点。每一次制作中的发现，都会带我回到图纸，重新审视最初的判断。这是我理解的知行合一。','As I sketch an idea, I ask how I could build it. I use digital models to study space and structure, make prototypes by hand, and test materials and connections on site. What I learn brings me back to the drawings to reconsider my first assumptions. For me, thinking and making go hand in hand.')}</p></div><small>${pick('本网站所展示的项目与信息仅供个人作品展示与交流，均不用于商业用途。','The projects and information on this site are presented for portfolio and discussion purposes only. They are not for commercial use.')}</small></section>`
 }
