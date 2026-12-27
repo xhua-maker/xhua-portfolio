@@ -184,8 +184,14 @@ function projectImages(pics,i){
     const crop=src==='img/4-6.jpg'
     if(crop)h=1360
     if(src==='img/12-4.jpg')h=758
-    return `<a data-span="${src==='img/12-4.jpg'?4:['img/12-0.jpg','img/12-3.jpg'].includes(src)?3:['img/11-1.png','img/11-2.png','img/2-1.jpg','img/2-6.jpg','img/2-12.jpg','img/1-8.jpg','img/0-1.jpg','img/0-2.jpg','img/7-4.jpg','img/8-0.jpg','img/8-1.jpg'].includes(src)?2:1}" href="${crop?'entrance.html':src}" target="_blank" rel="noopener"><img width="${w}" height="${h}" loading="${n<5?'eager':'lazy'}" src="${src}" alt="${title(i)} · ${caption}"></a>`
+    return `<a data-span="${src==='img/12-4.jpg'?4:['img/12-0.jpg','img/12-3.jpg'].includes(src)?3:['img/11-1.png','img/11-2.png','img/2-1.jpg','img/2-6.jpg','img/2-12.jpg','img/1-8.jpg','img/duonage/1.png','img/0-1.jpg','img/0-2.jpg','img/7-4.jpg','img/8-0.jpg','img/8-1.jpg'].includes(src)||(i===1&&n===0)?2:1}" href="${crop?'entrance.html':src}" target="_blank" rel="noopener"><img width="${w}" height="${h}" loading="${n<5?'eager':'lazy'}" src="${src}" alt="${title(i)} · ${caption}"></a>`
   }
+  if(i===1)ordered.push(
+    ['img/duonage/2.png',pick('室内台阶','Interior steps'),2480,3508],
+    ['img/duonage/3.png',pick('木构架','Timber frame'),1361,1021],
+    ['img/duonage/4.png',pick('屋架节点','Roof framing'),1358,1019],
+    ['img/duonage/1.png',pick('施工外观','Exterior under construction'),1366,768]
+  )
   if(i!==2)return ordered.map(renderPhoto).join('')
   const featured=([src])=>src==='img/2-1.jpg'||src==='img/2-2.jpg'
   const additions=new Map([
@@ -231,7 +237,7 @@ function layoutProject(wall){
     const span=Math.min(columns,Number(link.dataset.span))
     const starts=heights.slice(0,columns-span+1).map((_,c)=>Math.max(...heights.slice(c,c+span)))
     const stagger=columns===4 && ['img/0-2.jpg','img/xunie/media3.mp4'].includes(imgPath(link))
-    const c=columns===4 && imgPath(link)==='img/12-1.jpg'?3:stagger?1:firstColumn+span<=columns?firstColumn:starts.indexOf(Math.min(...starts))
+    const c=imgPath(link)==='img/1-3.jpg'?0:imgPath(link)==='img/duonage/1.png'?columns-span:columns===4 && imgPath(link)==='img/12-1.jpg'?3:stagger?1:firstColumn+span<=columns?firstColumn:starts.indexOf(Math.min(...starts))
     firstColumn+=span
     const img=link.firstElementChild
     const itemWidth=size*span+gap*(span-1)
