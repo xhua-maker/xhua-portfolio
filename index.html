@@ -52,6 +52,8 @@ html[lang=zh-CN] #language span:first-child,html[lang=en] #language span:last-ch
 .project{padding-top:clamp(84px,10vw,128px);overflow:clip}
 .project h1{font-size:clamp(22px,2.6vw,44px);margin:0 0 2vw;letter-spacing:-.025em}
 .project > article{position:relative;margin:0 -2vw 4vw;isolation:isolate}
+.project > article:has(+ .project-film){margin-bottom:max(5px,.8vw)}
+.project-film{display:block;width:calc(100% + 4vw);height:auto;margin:0 -2vw 4vw}
 .project > article a{position:absolute;display:block;cursor:zoom-in;z-index:1;transition:transform .32s ease,box-shadow .32s ease;box-shadow:0 3px 12px #0000000b;background:white}
 .project > article img{display:block;width:100%;height:auto}
 .project .project-copy{display:grid;grid-template-columns:1fr 1fr;gap:2vw 5vw;margin-bottom:clamp(32px,5vw,80px);font-size:clamp(12px,1vw,15px);line-height:1.64;overflow-wrap:anywhere}
@@ -61,7 +63,7 @@ html[lang=zh-CN] #language span:first-child,html[lang=en] #language span:last-ch
 @media(max-width:760px){.project .project-copy{grid-template-columns:1fr;gap:16px}}
 @media(hover:hover){.project > article a:hover{z-index:3;transform:scale(1.09);box-shadow:0 10px 28px #0003}}
 .project > article a:focus-visible{z-index:3;outline:2px solid}
-@media(max-width:760px){.project > article{margin:0 -16px 32px}.project h1{margin:12px 0 20px}}
+@media(max-width:760px){.project-film{width:calc(100% + 32px);margin:0 -16px 32px}.project > article{margin:0 -16px 32px}.project h1{margin:12px 0 20px}}
 @media(prefers-reduced-motion:reduce){.project > article a{transition:none}.project > article a:hover{transform:none}}
 .project-home{width:clamp(90px,9vw,118px);height:30px;justify-content:center}
 .project-home img{width:100%;display:block}
@@ -175,7 +177,7 @@ function xunieExtras(renderings){
 function projectImages(pics,i){
   const ordered=interleave(i===4?pics.filter(([src])=>src!=="img/4-0.jpg"):pics).filter(([src])=>!["img/0-0.jpg","img/2-0.jpg","img/7-0.jpg","img/10-0.jpg","img/5-1.jpg"].includes(src))
   const renderPhoto=([src,label,w,h],n)=>{
-    if(src==='img/8-8.jpg'||src==='img/8-9.jpg')return ''
+    if(src==='img/12-5.jpg'||src==='img/8-8.jpg'||src==='img/8-9.jpg')return ''
     if(src==='img/8-7.jpg'){
       const slides=pics.filter(([path])=>['img/8-7.jpg','img/8-8.jpg','img/8-9.jpg'].includes(path))
       return `<a class="models" data-span="1" href="${src}" target="_blank" rel="noopener">${slides.map(([path],j)=>`<img src="${path}" width="${w}" height="${h}" aria-hidden="${j!==0}" alt="${title(i)} · ${pick('结构模型','Structural model')} ${j+1}/3">`).join('')}</a>`
@@ -184,7 +186,7 @@ function projectImages(pics,i){
     const crop=src==='img/4-6.jpg'
     if(crop)h=1360
     if(src==='img/12-4.jpg')h=758
-    return `<a data-span="${src==='img/12-4.jpg'?4:['img/12-0.jpg','img/12-3.jpg'].includes(src)?3:['img/11-1.png','img/11-2.png','img/2-1.jpg','img/2-6.jpg','img/2-12.jpg','img/1-8.jpg','img/duonage/1.png','img/0-1.jpg','img/0-2.jpg','img/7-4.jpg','img/8-0.jpg','img/8-1.jpg'].includes(src)||(i===1&&n===0)?2:1}" href="${crop?'entrance.html':src}" target="_blank" rel="noopener"><img width="${w}" height="${h}" loading="${n<5?'eager':'lazy'}" src="${src}" alt="${title(i)} · ${caption}"></a>`
+    return `<a data-span="${['img/12-4.jpg','img/12-0.jpg','img/12-3.jpg'].includes(src)?4:['img/12-1.jpg','img/11-1.png','img/11-2.png','img/2-1.jpg','img/2-6.jpg','img/2-12.jpg','img/1-8.jpg','img/duonage/1.png','img/0-1.jpg','img/0-2.jpg','img/7-4.jpg','img/8-0.jpg','img/8-1.jpg'].includes(src)||(i===1&&n===0)?2:1}" href="${crop?'entrance.html':src}" target="_blank" rel="noopener"><img width="${w}" height="${h}" loading="${n<5?'eager':'lazy'}" src="${src}" alt="${title(i)} · ${caption}"></a>`
   }
   if(i===1)ordered.push(
     ['img/duonage/2.png',pick('室内台阶','Interior steps'),2480,3508],
@@ -221,9 +223,9 @@ function layoutProject(wall){
   let firstColumn=0
   const links=Array.from(wall.querySelectorAll('a'))
   if(links[0]?.getAttribute('href')==='img/xunie/media9.mp4')heights.fill(size*.18)
-  const molly=links.length===6 && imgPath(links[0])==='img/12-0.jpg'
+  const molly=links.length===5 && imgPath(links[0])==='img/12-0.jpg'
   if(molly){
-    const order=columns===4?[4,2,0,5,3,1]:[4,0,2,1,5,3]
+    const order=[4,0,2,1,3]
     links.splice(0,links.length,...order.map(i=>links[i]))
     heights.fill(0)
   }
@@ -237,13 +239,10 @@ function layoutProject(wall){
     const span=Math.min(columns,Number(link.dataset.span))
     const starts=heights.slice(0,columns-span+1).map((_,c)=>Math.max(...heights.slice(c,c+span)))
     const stagger=columns===4 && ['img/0-2.jpg','img/xunie/media3.mp4'].includes(imgPath(link))
-    const c=imgPath(link)==='img/1-3.jpg'?0:imgPath(link)==='img/duonage/1.png'?columns-span:columns===4 && imgPath(link)==='img/12-1.jpg'?3:stagger?1:firstColumn+span<=columns?firstColumn:starts.indexOf(Math.min(...starts))
+    const c=imgPath(link)==='img/1-3.jpg'?0:imgPath(link)==='img/duonage/1.png'?columns-span:columns===4 && imgPath(link)==='img/12-1.jpg'?2:stagger?1:firstColumn+span<=columns?firstColumn:starts.indexOf(Math.min(...starts))
     firstColumn+=span
     const img=link.firstElementChild
     const itemWidth=size*span+gap*(span-1)
-    if(columns===4 && imgPath(link)==='img/12-5.jpg'){
-      starts[c]=heights[0]-gap-itemWidth*img.getAttribute('height')/img.getAttribute('width')
-    }
     Object.assign(link.style,{
       width:itemWidth+'px',left:c*(size+gap)+'px',top:starts[c]+'px',
       transformOrigin:span===columns?'center':c===0?'left center':c+span===columns?'right center':'center'
@@ -264,7 +263,7 @@ function updateContrast(){
   frame=requestAnimationFrame(()=>{
     frame=0
     if(!topBar.classList.contains('overlay'))return
-    const images=[...main.querySelectorAll('article img,article video')].filter(img=>(img.naturalWidth||img.readyState>=2)&&img.getAttribute('aria-hidden')!=='true')
+    const images=[...main.querySelectorAll('article img,article video,.project-film')].filter(img=>(img.naturalWidth||img.readyState>=2)&&img.getAttribute('aria-hidden')!=='true')
     const hovered=main.querySelector('article a:hover img:not([aria-hidden=true])')
     if(hovered?.naturalWidth)images.push(hovered)
     const boxes=images.map(img=>[img,img.getBoundingClientRect()])
@@ -340,7 +339,14 @@ function enablePreview(link){
     if(e.key==='Enter'||e.key===' '){e.preventDefault();link.click()}
   })
 }
+const filmObserver=new IntersectionObserver(([entry])=>{
+  const film=entry.target
+  if(entry.isIntersecting && film.isConnected){
+    film.play().catch(()=>{film.controls=true})
+  }else film.pause()
+})
 function render(){
+filmObserver.disconnect()
 viewer.close()
 clearInterval(modelTimer)
 wallObserver.disconnect()
@@ -357,6 +363,12 @@ if(detail){
 let [d,pics]=projects[i]
 main.innerHTML=`<section class="project"><article>${projectImages(pics,i)}</article><div class="project-copy"><h1>${title(i)}</h1><div class="project-note">${Object.entries(d).filter(([k,v])=>v&& !['标题','设计简介','工作成就'].includes(k)).map(([k,v])=>pick(k,fields[k])+'　'+v).join('<br>')}</div><div class="project-note">${['设计简介','工作成就'].filter(k=>d[k]).map(k=>`<p>${pick(k,fields[k])}　${d[k]}</p>`).join('')}</div></div><a class="return-home" href="#home" aria-label="${pick('返回首页','Back to home')}" title="${pick('返回首页','Back to home')}"><svg aria-hidden="true" width="36" height="32" viewBox="0 0 36 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M34 16H2m13-13L2 16l13 13"/></svg></a></section>`
 const wall=main.querySelector('.project > article')
+if(i===12){
+  wall.insertAdjacentHTML('afterend',`<video class="project-film" width="1280" height="720" muted playsinline loop preload="metadata" controlslist="nodownload" aria-label="${title(i)}" src="img/molly/film.mp4"></video>`)
+  const film=wall.nextElementSibling
+  film.muted=true
+  filmObserver.observe(film)
+}
 wall.querySelectorAll('a:not([href$=".html"])').forEach(link=>{
   if(link.firstElementChild.matches('img'))enablePreview(link)
 })
@@ -437,4 +449,4 @@ if(['#index','#about'].includes(location.hash)){
 }
 onhashchange=render
 render()
-</script></html>
+</script></body></html>
